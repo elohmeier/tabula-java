@@ -1,13 +1,14 @@
-name: Java CI
+name: CI
 
 on: [push, pull_request, workflow_dispatch]
 
 jobs:
-  build:
+  java:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, macos-15, windows-latest]
 
     steps:
       - name: Set git to use LF on Windows
@@ -15,11 +16,61 @@ jobs:
         run: |
           git config --global core.autocrlf false
           git config --global core.eol lf
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
-          distribution: "corretto"
+          distribution: temurin
           java-version: "25"
-          cache: "maven"
-      - name: Build with Maven
+          cache: maven
+      - name: Build and test with Maven
         run: mvn --batch-mode test
+
+  python-wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Build tabula fat jar
+        run: mvn --batch-mode compile assembly:single -Dmaven.test.skip=true
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Build ABI-independent wheel
+        run: |
+          python -m pip install -U build
+          python python/scripts/prepare_bundle.py
+          python -m build --wheel python --outdir wheelhouse
+          ls -lh wheelhouse/
+
+      - name: Verify wheel tag is py3-none-<platform>
+        run: |
+          WHEEL="$(ls -1 wheelhouse/*.whl | head -n 1)"
+          case "$(basename "$WHEEL")" in
+            *-py3-none-any.whl) echo "Unexpected pure wheel tag: $(basename "$WHEEL")" >&2; exit 1 ;;
+            *-py3-none-*.whl) echo "Verified wheel tag: $(basename "$WHEEL")" ;;
+            *) echo "Unexpected wheel tag: $(basename "$WHEEL")" >&2; exit 1 ;;
+          esac
+
+      - name: Smoke test wheel on Python 3.12
+        run: |
+          python -m venv .venv-py312
+          .venv-py312/bin/python -m pip install --no-deps wheelhouse/*.whl
+          .venv-py312/bin/tabula-java --version
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+
+      - name: Smoke test wheel on Python 3.15
+        run: |
+          python -m venv .venv-py315
+          .venv-py315/bin/python -m pip install --no-deps wheelhouse/*.whl
+          .venv-py315/bin/tabula-java --version

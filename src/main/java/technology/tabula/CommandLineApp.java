@@ -30,7 +30,13 @@ import technology.tabula.writers.Writer;
 
 public class CommandLineApp {
 
-    private static String VERSION = "1.0.6-SNAPSHOT";
+    private static String resolveVersion() {
+        Package pkg = CommandLineApp.class.getPackage();
+        String implVersion = pkg != null ? pkg.getImplementationVersion() : null;
+        return (implVersion != null && !implVersion.isEmpty()) ? implVersion : "dev";
+    }
+
+    private static String VERSION = resolveVersion();
     private static String VERSION_STRING = String.format("tabula %s (c) 2012-2020 Manuel Aristarán", VERSION);
     private static String BANNER = "\nTabula helps you extract tables from PDFs\n\n";
 

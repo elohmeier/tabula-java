@@ -11,7 +11,7 @@ RUN jdeps --print-module-deps --ignore-missing-deps /tabula.jar > /modules.txt &
       --strip-debug \
       --no-man-pages \
       --no-header-files \
-      --compress=2 \
+      --compress=zip-6 \
       --output /jre
 
 # Wrapper script so the container can be used like `tabula-java`.

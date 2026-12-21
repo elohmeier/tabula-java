@@ -97,7 +97,7 @@ def _download_jdk_cache() -> Path:
             zf.extractall(tmp_extract)
     else:
         with tarfile.open(archive_path) as tf:
-            tf.extractall(tmp_extract)
+            tf.extractall(tmp_extract, filter="tar")
 
     homes = [p for p in tmp_extract.iterdir() if p.is_dir()]
     if not homes:
@@ -169,7 +169,7 @@ def _build_runtime(jdeps: str, jlink: str, jar_path: Path, runtime_dir: Path) ->
             "--strip-debug",
             "--no-man-pages",
             "--no-header-files",
-            "--compress=2",
+            "--compress=zip-6",
             "--output",
             str(jre_out),
         ]

@@ -16,14 +16,19 @@ docker pull ghcr.io/elohmeier/tabula-java:latest
 docker run --rm ghcr.io/elohmeier/tabula-java:latest --help
 ```
 
-Experimental Python wheels (bundled JRE + tabula-java) are built with `cibuildwheel` via `.github/workflows/pypi.yml`.
+Python wheels (bundled JRE + `tabula-java`) for Python 3.12+ (including Python 3.15) are published to PyPI as ABI-independent platform wheels (`py3-none-<platform>`) via `.github/workflows/release.yml`:
+
+```
+pip install tabula-java
+tabula-java --help
+```
 
 ## Commandline Usage Examples
 
 `tabula-java` provides a command line application:
 
 ```
-$ java -jar target/tabula-1.0.5-jar-with-dependencies.jar --help
+$ java -jar target/tabula-1.1.0-jar-with-dependencies.jar --help
 usage: tabula [-a <AREA>] [-b <DIRECTORY>] [-c <COLUMNS>] [-f <FORMAT>]
        [-g] [-h] [-i] [-l] [-n] [-o <OUTFILE>] [-p <PAGES>] [-r] [-s
        <PASSWORD>] [-t] [-u] [-v]
@@ -78,7 +83,7 @@ Tabula helps you extract tables from PDFs
  -v,--version               Print version and exit.
 ```
 
-It also includes a debugging tool, run `java -cp ./target/tabula-1.0.5-jar-with-dependencies.jar technology.tabula.debug.Debug -h` for the available options.
+It also includes a debugging tool, run `java -cp ./target/tabula-1.1.0-jar-with-dependencies.jar technology.tabula.debug.Debug -h` for the available options.
 
 You can also integrate `tabula-java` with any JVM language. For Java examples, see the [`tests`](src/test/java/technology/tabula/) folder.
 
@@ -96,7 +101,7 @@ A simple Java code example which extracts all rows and cells from all tables of 
 
 ```java
 InputStream in = this.getClass().getResourceAsStream("my.pdf");
-try (PDDocument document = PDDocument.load(in)) {
+try (PDDocument document = Loader.loadPDF(in.readAllBytes())) {
     SpreadsheetExtractionAlgorithm sea = new SpreadsheetExtractionAlgorithm();
     PageIterator pi = new ObjectExtractor(document).extract();
     while (pi.hasNext()) {
