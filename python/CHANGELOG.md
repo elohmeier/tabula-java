@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.2.0 (2026-12-21)
+
+### Features
+
+- Add Python 3.15 support with py3-none platform wheels and update dependencies
+  ([`ad6f637`](https://github.com/elohmeier/tabula-java/commit/ad6f637bbfff83f15f0e79d52ab78faab953d29a))
+
+
 ## v1.1.0 (2026-02-07)
 
 ### Bug Fixes
